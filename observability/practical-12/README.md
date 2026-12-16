@@ -1,6 +1,6 @@
 # Практична робота №12 — Prometheus та Grafana
 
-Варіант 1: Prometheus збирає метрики з `node-exporter`, Grafana відображає їх на dashboard 1860.
+Варіант 1: Prometheus збирає метрики з `node-exporter`, Grafana відображає dashboard 1860 (Node Exporter Full).
 
 ## 1. Запуск
 
@@ -11,38 +11,22 @@ docker compose up -d
 docker compose ps
 ```
 
-Docker автоматично завантажить образи Prometheus, Grafana та Node Exporter.
+Docker автоматично завантажить образи. Сервіс `dashboard-loader` завантажить dashboard 1860, а Grafana автоматично налаштує Prometheus datasource та dashboard provisioning з файлів у папці `provisioning`.
 
 ## 2. Перевірка Prometheus
 
-Відкрийте http://localhost:9090
-
-Перейдіть до **Status → Targets** (або **/targets**) і перевірте, що `node-exporter` має стан **UP**.
+Відкрийте http://localhost:9090/targets і перевірте, що `node-exporter` має стан **UP**.
 
 Можна також відкрити http://localhost:9100/metrics — це сирі метрики Node Exporter.
 
-## 3. Налаштування Grafana
+## 3. Перевірка Grafana
 
 Відкрийте http://localhost:3000 та увійдіть:
 
 - Username: `admin`
-- Password: `admin`
+- Password: `admin` (якщо пароль раніше не змінювали).
 
-Якщо Grafana запропонує змінити пароль, задайте власний або пропустіть цей крок, якщо це дозволяє інтерфейс.
-
-Додайте джерело даних:
-
-1. **Connections → Data sources → Add data source**.
-2. Оберіть **Prometheus**.
-3. У полі URL введіть `http://prometheus:9090`.
-4. Натисніть **Save & test**.
-
-Імпортуйте dashboard:
-
-1. Відкрийте **Dashboards → New → Import**.
-2. Введіть ID `1860` (Node Exporter Full).
-3. Оберіть щойно додане джерело Prometheus.
-4. Натисніть **Import**.
+Prometheus datasource уже має бути доданий автоматично з URL `http://prometheus:9090`. Dashboard 1860 буде доступний у папці **Monitoring**. Нічого вручну додавати чи імпортувати не потрібно.
 
 Знайдіть панелі CPU та Memory. У Windows з Docker Desktop Node Exporter працює всередині Linux-контейнера/віртуального середовища Docker, тому показники можуть стосуватися цього середовища, а не безпосередньо фізичної Windows-системи.
 
@@ -58,11 +42,9 @@ Docker автоматично завантажить образи Prometheus, Gr
 - Evaluation group/frequency: кожну 1 хвилину (якщо інтерфейс пропонує цей параметр).
 - Збережіть правило.
 
-Якщо новий інтерфейс Grafana вимагає додаткових полів, залиште стандартні налаштування для evaluation behavior та pending period, якщо викладач не вказав інакше.
-
 ## 5. Демонстрація Firing і відновлення
 
-Спочатку переконайтесь, що алерт у нормальному стані, а target у Prometheus — UP.
+Спочатку переконайтесь, що target у Prometheus — UP.
 
 Зупиніть Node Exporter:
 
@@ -88,18 +70,14 @@ docker start node-exporter
 docker compose down
 ```
 
-Щоб також видалити збережені дані Grafana:
-
-```cmd
-docker compose down -v
-```
-
-Не виконуйте команду з `-v`, якщо хочете зберегти налаштування Grafana.
+Ця команда не видаляє збережені дані Grafana. Щоб видалити також volumes, використовуйте `docker compose down -v` лише за потреби.
 
 ## Файли для звіту
 
 - `docker-compose.yml`
 - `prometheus.yml`
+- `provisioning/datasources/prometheus.yml`
+- `provisioning/dashboards/dashboards.yml`
 - Скріншот Prometheus Targets зі станом UP.
 - Скріншот dashboard 1860 з метриками.
 - Скріншот налаштування alert rule.
