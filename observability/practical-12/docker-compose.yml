@@ -17,6 +17,17 @@ services:
       - node-exporter
     restart: unless-stopped
 
+  dashboard-loader:
+    image: alpine:latest
+    container_name: grafana-dashboard-loader
+    command:
+      - /bin/sh
+      - -c
+      - wget -qO /dashboards/node-exporter-full.json https://grafana.com/api/dashboards/1860/revisions/latest/download
+    volumes:
+      - dashboard-json:/dashboards
+    restart: "no"
+
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
@@ -26,9 +37,16 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
       - grafana-data:/var/lib/grafana
+      - dashboard-json:/var/lib/grafana/dashboards:ro
+      - ./provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
     depends_on:
-      - prometheus
+      prometheus:
+        condition: service_started
+      dashboard-loader:
+        condition: service_completed_successfully
     restart: unless-stopped
 
 volumes:
   grafana-data:
+  dashboard-json:
